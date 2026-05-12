@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🔬 STEM Quiz Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #f5f7fa;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    .container {
+      max-width: 600px;
+      margin: 1.5rem auto;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      padding: 1.5rem;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      color: #a8e6ff;
+      text-shadow: 0 0 8px rgba(168, 230, 255, 0.5);
+    }
+    .score {
+      text-align: center;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      color: #ffd8a8;
+    }
+    .score span {
+      color: #ff6b6b;
+    }
+    .question {
+      margin-bottom: 1.2rem;
+      padding: 1.2rem;
+      background: rgba(10, 25, 47, 0.8);
+      border-radius: 12px;
+      border: 1px solid rgba(100, 180, 255, 0.4);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .question p {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: #e8f4ff;
+    }
+    .options {
+      margin-top: 0.8rem;
+    }
+    .option {
+      display: block;
+      width: 100%;
+      padding: 10px 14px;
+      margin-top: 0.5rem;
+      background: rgba(20, 40, 80, 0.7);
+      border: 1px solid rgba(100, 180, 255, 0.5);
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: #d0eaff;
+      transition: all 0.2s ease;
+    }
+    .option:hover {
+      background: rgba(40, 80, 140, 0.8);
+      border-color: rgba(160, 220, 255, 0.7);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    .option:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+    .feedback {
+      margin-top: 0.8rem;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .correct {
+      background-color: #0f5132;
+      color: #d1e7dd;
+      border: 1px solid #badbcc;
+    }
+    .incorrect {
+      background-color: #721c24;
+      color: #f8d7da;
+      border: 1px solid #f5c6cb;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #00b4db, #0083b0);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 100%;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 40, 100, 0.4);
+      transition: all 0.2s ease;
+    }
+    button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #009ec3, #006b8f);
+      transform: translateY(-1px);
+    }
+    button:disabled {
+      background: #4c566a;
+      cursor: not‑allowed;
+      opacity: 0.6;
+    }
+    .final {
+      margin-top: 1rem;
+      padding: 1.2rem;
+      border-radius: 12px;
+      background: rgba(25, 85, 140, 0.9);
+      border: 1px solid rgba(100, 180, 255, 0.6);
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      box-shadow: 0 4px 16px rgba(0, 30, 80, 0.4);
+    }
+    .final strong {
+      color: #ffd8a8;
+      font-weight: 600;
+    }
+    .final-message {
+      margin-top: 0.6rem;
+      font-size: 1.05rem;
+      color: #cde9ff;
+    }
+    .icon {
+      font-size: 1.4rem;
+      margin-right: 0.3rem;
+      vertical-align: -1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔬 STEM Quiz Game</h1>
+    <div class="score">Score: <span id="score">0</span> / <span id="total">0</span></div>
+
+    <div id="gameArea">
+      <div id="questionContainer" class="question">
+        <p id="questionText"></p>
+        <div id="options" class="options"></div>
+        <div id="feedback" class="feedback"></div>
+        <button id="nextBtn" disabled>Next Question</button>
+      </div>
+      <div id="finalResult" class="final" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const quizQuestions = [
+      // Math
+      {
+        question: "What is the value of \(3^2 + 4^2\)?",
+        options: ["7", "12", "25", "49"],
+        answer: 2,
+      },
+      {
+        question: "If \(f(x) = 2x^2 - 3x + 1\), what is \(f(2)\)?",
+        options: ["3", "5", "7", "9"],
+        answer: 2,
+      },
+      {
+        question: "In the equation \(ax + b = 0\), what is the value of \(x\)?",
+        options: ["\(x = a\)", "\(x = -b/a\)", "\(x = b/a\)", "\(x = -a/b\)"],
+        answer: 1,
+      },
+
+      // Physics
+      {
+        question: "Which law states that \(F = ma\)?",
+        options: ["Law of inertia", "Law of acceleration", "Law of action‑reaction", "Law of gravity"],
+        answer: 1,
+      },
+      {
+        question: "What is the SI unit of force?",
+        options: ["Joule", "Watt", "Newton", "Pascal"],
+        answer: 2,
+      },
+      {
+        question: "Which quantity measures the rate of change of velocity?",
+        options: ["Displacement", "Speed", "Velocity", "Acceleration"],
+        answer: 3,
+      },
+
+      // Chemistry
+      {
+        question: "What is the chemical symbol of gold?",
+        options: ["Ag", "Au", "Fe", "Cu"],
+        answer: 1,
+      },
+      {
+        question: "In a neutral atom, the number of protons equals the number of:",
+        options: ["Neutrons", "Electrons", "Nucleons", "Ions"],
+        answer: 1,
+      },
+      {
+        question: "Which of the following is a noble gas?",
+        options: ["Oxygen", "Hydrogen", "Helium", "Nitrogen"],
+        answer: 2,
+      },
+
+      // Biology
+      {
+        question: "Which organelle is known as the 'powerhouse of the cell'?",
+        options: ["Nucleus", "Ribosome", "Mitochondria", "Lysosome"],
+        answer: 2,
+      },
+      {
+        question: "What process converts glucose and oxygen into energy in cells?",
+        options: ["Photosynthesis", "Fermentation", "Cellular respiration", "Transpiration"],
+        answer: 2,
+      },
+      {
+        question: "Which biomolecule stores genetic information?",
+        options: ["Protein", "Carbohydrate", "Lipid", "Nucleic acid"],
+        answer: 3,
+      },
+
+      // General STEM / Philippines‑context
+      {
+        question: "Which senior‑high track focuses on 'Science, Technology, Engineering, and Mathematics'?",
+        options: ["HUMSS", "ABM", "TVL", "STEM"],
+        answer: 3,
+      },
+      {
+        question: "Which of the following is NOT a specialized subject in the STEM strand?",
+        options: ["Pre‑Calculus", "Basic Calculus", "General Biology 1", "Cookery"],
+        answer: 3,
+      },
+      {
+        question: "Which Filipino scientist is known for his work on crop science and ‘father of green revolution’ in the Philippines?",
+        options: ["Maria Orosa", "Ramon Magsaysay", "Emil Javier", "Ramon Barba"],
+        answer: 2,
+      },
+    ];
+
+    const questionText = document.getElementById("questionText");
+    const options = document.getElementById("options");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const scoreElem = document.getElementById("score");
+    const totalElem = document.getElementById("total");
+    const finalResult = document.getElementById("finalResult");
+
+    let current = 0;
+    let score = 0;
+    const total = quizQuestions.length;
+
+    totalElem.textContent = total;
+
+    function showQuestion() {
+      const q = quizQuestions[current];
+      questionText.textContent = q.question;
+      options.innerHTML = "";
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerHTML = `<span class="icon">🧪</span>${i + 1}. ${opt}`;
+        btn.dataset.index = i;
+        btn.addEventListener("click", () => selectOption(btn, i));
+        options.appendChild(btn);
+      });
+
+      feedback.style.display = "none";
+      nextBtn.disabled = true;
+    }
+
+    function selectOption(btn, index) {
+      const q = quizQuestions[current];
+      const isCorrect = index === q.answer;
+
+      document.querySelectorAll(".option").forEach(b => {
+        b.disabled = true;
+      });
+
+      feedback.style.display = "block";
+      if (isCorrect) {
+        feedback.innerHTML = "✅ <strong>Correct!</strong>";
+        feedback.className = "feedback correct";
+        score++;
+      } else {
+        feedback.innerHTML = `❌ <strong>Incorrect.</strong> The answer is: ${q.options[q.answer]}`;
+        feedback.className = "feedback incorrect";
+      }
+
+      scoreElem.textContent = score;
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      current++;
+      if (current < total) {
+        showQuestion();
+      } else {
+        document.getElementById("gameArea").style.display = "none";
+        finalResult.style.display = "block";
+
+        const percent = Math.round((score / total) * 100);
+        let msg = "Nice try! Keep up the good work and review your notes.";
+        let icon = "🙂";
+        if (percent >= 70 && percent < 90) {
+          msg = "Great job! You're on the right track as a STEM student.";
+          icon = "👏";
+        } else if (percent >= 90) {
+          msg = "Perfect! You're thinking like a future scientist or engineer!";
+          icon = "✨";
+        }
+
+        finalResult.innerHTML = `
+          <strong>Your Score:</strong><br>
+          <span style="font-size: 1.3rem; color: #ffa801;">${score}/${total} (${percent}%)</span>
+          <div class="final-message">
+            ${icon} <strong>${msg}</strong>
+          </div>
+        `;
+      }
+    });
+
+    showQuestion();
+  </script>
+</body>
+</html>
